@@ -15,6 +15,9 @@ variable "name_b" {
     error_message = "If both buckets are in the same account and same region, `name_b` must be supplied and must be different than `name_a`."
   }
 }
+locals {
+  var_name_b = var.name_b != null ? var.name_b : var.name_a
+}
 
 variable "use_reserved_namespace_a" {
   description = "If `true`, a suffix will be appended to the name of bucket A to use the account reserved namespace (https://docs.aws.amazon.com/AmazonS3/latest/userguide/gpbucketnamespaces.html#account-regional-gp-buckets)."
@@ -285,6 +288,26 @@ locals {
   var_append_region_suffix_b = var.append_region_suffix_b != null ? var.append_region_suffix_b : var.append_region_suffix_a
 }
 
+variable "encryption_algorithm_a" {
+  description = "The server-side encryption algorithm to use for bucket A."
+  type        = string
+  default     = "AES256"
+  nullable    = false
+  // We don't explicitly validate the options because we want this to be extensible if new options are added by AWS.
+}
+
+variable "encryption_algorithm_b" {
+  description = "The server-side encryption algorithm to use for bucket B. If not provided, will default to the value of `encryption_algorithm_a`."
+  type        = string
+  nullable    = true
+  default     = null
+  // We don't explicitly validate the options because we want this to be extensible if new options are added by AWS.
+}
+locals {
+  var_encryption_algorithm_b = var.encryption_algorithm_b != null ? var.encryption_algorithm_b : var.encryption_algorithm_a
+}
+
+
 variable "object_lock_config_a" {
   description = "Configuration for an Object Lock on bucket A. If not provided, Object Lock will not be enabled on bucket A."
   type = object({
@@ -323,17 +346,29 @@ locals {
 }
 
 variable "cloudtrails_a" {
-  description = "The names of the CloudTrail trails that should be permitted to write to bucket A. Only relevant if KMS encryption is used."
-  type        = list(string)
-  nullable    = false
-  default     = []
+  description = "The CloudTrail trails that should be permitted to write to bucket A. Only relevant if KMS encryption is used."
+  type = list(object({
+    name       = string
+    region     = optional(string)
+    account_id = optional(string)
+    partition  = optional(string)
+    s3_prefix  = optional(string)
+  }))
+  nullable = false
+  default  = []
 }
 
 variable "cloudtrails_b" {
-  description = "The names of the CloudTrail trails that should be permitted to write to bucket B. Only relevant if KMS encryption is used."
-  type        = list(string)
-  nullable    = false
-  default     = []
+  description = "The CloudTrail trails that should be permitted to write to bucket B. Only relevant if KMS encryption is used."
+  type = list(object({
+    name       = string
+    region     = optional(string)
+    account_id = optional(string)
+    partition  = optional(string)
+    s3_prefix  = optional(string)
+  }))
+  nullable = false
+  default  = []
 }
 
 variable "force_destroy_a" {
@@ -367,15 +402,14 @@ variable "replicate_b_to_a" {
 variable "a_to_b_rules" {
   description = "A list of rules for replicating objects from bucket A to bucket B, ordered by descending priority. If none are provided, it will default to replicating everything, including delete markers and replica modifications."
   type = list(object({
-    id                          = string
-    delete_marker_replication   = bool
-    existing_object_replication = bool
-    replica_modifications       = bool
-    prefix                      = string
-    tags                        = map(string)
-    replication_time            = number
-    event_threshold             = number
-    storage_class               = string
+    id                        = string
+    delete_marker_replication = bool
+    replica_modifications     = bool
+    prefix                    = string
+    tags                      = map(string)
+    replication_time          = number
+    event_threshold           = number
+    storage_class             = string
   }))
   nullable = true
   default  = null
@@ -384,15 +418,14 @@ variable "a_to_b_rules" {
 variable "b_to_a_rules" {
   description = "A list of rules for replicating objects from bucket B to bucket A, ordered by descending priority. If none are provided, it will default to replicating everything, including delete markers and replica modifications."
   type = list(object({
-    id                          = string
-    delete_marker_replication   = bool
-    existing_object_replication = bool
-    replica_modifications       = bool
-    prefix                      = string
-    tags                        = map(string)
-    replication_time            = number
-    event_threshold             = number
-    storage_class               = string
+    id                        = string
+    delete_marker_replication = bool
+    replica_modifications     = bool
+    prefix                    = string
+    tags                      = map(string)
+    replication_time          = number
+    event_threshold           = number
+    storage_class             = string
   }))
   nullable = true
   default  = null

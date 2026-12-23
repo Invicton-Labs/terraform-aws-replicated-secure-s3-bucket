@@ -29,6 +29,7 @@ module "bucket_a" {
   object_ownership              = var.object_ownership_a
   append_region_suffix          = var.append_region_suffix_a
   object_lock_config            = var.object_lock_config_a
+  encryption_algorithm          = var.encryption_algorithm_a
   force_destroy                 = var.force_destroy_a
   cors_rules                    = var.cors_rules_a
   cloudtrails                   = var.cloudtrails_a
@@ -71,7 +72,8 @@ module "bucket_b" {
   // Versioning always required for replication
   region                        = local.region_b
   versioned                     = true
-  name                          = var.name_b
+  name                          = local.var_name_b
+  encryption_algorithm          = local.var_encryption_algorithm_b
   mfa_delete_enabled            = local.var_mfa_delete_enabled_b
   mfa_delete_serial_number      = local.var_mfa_delete_serial_number_b
   mfa_delete_token_code         = local.var_mfa_delete_token_code_b
