@@ -1,3 +1,11 @@
+locals {
+  assertion_checks = [
+    module.assert_same_account,
+    module.assert_kms_key_multi_region,
+    module.assert_kms_key_a_is_primary,
+  ]
+}
+
 module "bucket_a" {
   # source  = "Invicton-Labs/secure-s3-bucket/aws"
   # version = "~>0.4.0"
@@ -5,14 +13,12 @@ module "bucket_a" {
   providers = {
     aws = aws.a
   }
-  depends_on = [
-    module.assert_same_account,
-    module.assert_kms_key_multi_region,
-    module.assert_kms_key_a_is_primary,
-  ]
+  // This is just a fancy way of preventing anything from being created
+  // until all of the checks are done, without preventing the predetermined bucket ARN/ID
+  // from being returned.
+  region                 = local.assertion_checks == null ? null : local.region_a
+  use_reserved_namespace = var.use_reserved_namespace_a
   // Versioning always required for replication
-  region                        = local.region_a
-  use_reserved_namespace        = var.use_reserved_namespace_a
   versioned                     = true
   name                          = var.name_a
   mfa_delete_enabled            = var.mfa_delete_enabled_a
@@ -89,11 +95,9 @@ module "bucket_b" {
   providers = {
     aws = aws.b
   }
-  depends_on = [
-    module.assert_same_account
-  ]
+  region                 = local.assertion_checks == null ? null : local.region_b
+  use_reserved_namespace = local.var_use_reserved_namespace_b
   // Versioning always required for replication
-  region                        = local.region_b
   versioned                     = true
   name                          = local.var_name_b
   encryption_algorithm          = local.var_encryption_algorithm_b
@@ -105,7 +109,6 @@ module "bucket_b" {
   create_new_kms_key            = var.create_new_kms_key_b
   create_replica_kms_key        = local.b_create_replica_key
   kms_key_policy_json_documents = concat(var.kms_key_policy_json_documents_b, var.kms_key_policy_json_documents_both)
-  use_reserved_namespace        = local.var_use_reserved_namespace_b
   enable_transfer_acceleration  = local.var_enable_transfer_acceleration_b
   block_public_acls             = local.var_block_public_acls_b
   block_public_policy           = local.var_block_public_policy_b
