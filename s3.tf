@@ -74,8 +74,11 @@ locals {
   b_kms_key_arn = var.create_new_kms_key_b ? null : (
     // Otherwise, if a key was explicitly provided for bucket B, use that
     module.kms_key_arn_b_provided.provided ? var.kms_key_arn_b : (
-      // Otherwise, use the primary key that A used or replicated a key from
-      local.a_primary_kms_key_arn
+      // Otherwise, if we explicitly want a replica or are in a different region than A, use the primary key that A used or replicated a key from
+      var.create_replica_kms_key_b || local.region_b != local.region_a ? local.a_primary_kms_key_arn : (
+        // Otherwise, use the key that bucket A is using directly.
+        module.bucket_a.kms_key_arn
+      )
     )
   )
 }
