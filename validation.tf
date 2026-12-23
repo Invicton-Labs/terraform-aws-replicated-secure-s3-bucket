@@ -17,8 +17,10 @@ module "kms_key_arn_b_provided" {
 }
 
 data "aws_kms_key" "bucket_a" {
-  count  = module.kms_key_arn_a_provided.one_if_provided
-  key_id = var.kms_key_arn_a
+  count    = module.kms_key_arn_a_provided.one_if_provided
+  provider = aws.a
+  region   = local.region_a
+  key_id   = var.kms_key_arn_a
 }
 
 module "assert_kms_key_multi_region" {
