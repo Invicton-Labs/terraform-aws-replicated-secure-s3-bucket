@@ -16,7 +16,8 @@ module "bucket_a" {
   // This is just a fancy way of preventing anything from being created
   // until all of the checks are done, without preventing the predetermined bucket ARN/ID
   // from being returned.
-  region                 = local.assertion_checks == null ? null : local.region_a
+  force_destroy          = local.assertion_checks == null ? null : var.force_destroy_a
+  region                 = local.region_a
   use_reserved_namespace = var.use_reserved_namespace_a
   // Versioning always required for replication
   versioned                     = true
@@ -38,7 +39,6 @@ module "bucket_a" {
   append_region_suffix          = var.append_region_suffix_a
   object_lock_config            = var.object_lock_config_a
   encryption_algorithm          = var.encryption_algorithm_a
-  force_destroy                 = var.force_destroy_a
   cors_rules                    = var.cors_rules_a
   cloudtrails                   = var.cloudtrails_a
   enable_shield_drt_access      = var.enable_shield_drt_access_a
@@ -95,8 +95,15 @@ module "bucket_b" {
   providers = {
     aws = aws.b
   }
-  region                 = local.assertion_checks == null ? null : local.region_b
-  use_reserved_namespace = local.var_use_reserved_namespace_b
+  // This is just a fancy way of preventing anything from being created
+  // until all of the checks are done, without preventing the predetermined bucket ARN/ID
+  // from being returned.
+  force_destroy = local.assertion_checks == null ? null : local.var_force_destroy_b
+  region        = local.region_b
+  // This is just a fancy way of preventing anything from being created
+  // until all of the checks are done, without preventing the predetermined bucket ARN/ID
+  // from being returned.
+  use_reserved_namespace = local.assertion_checks == null ? null : local.var_use_reserved_namespace_b
   // Versioning always required for replication
   versioned                     = true
   name                          = local.var_name_b
@@ -117,7 +124,6 @@ module "bucket_b" {
   object_ownership              = local.var_object_ownership_b
   append_region_suffix          = local.var_append_region_suffix_b
   object_lock_config            = local.var_object_lock_config_b
-  force_destroy                 = local.var_force_destroy_b
   cors_rules                    = local.var_cors_rules_b
   cloudtrails                   = var.cloudtrails_b
   enable_shield_drt_access      = local.var_enable_shield_drt_access_b
