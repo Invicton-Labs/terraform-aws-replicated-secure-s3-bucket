@@ -19,8 +19,9 @@ module "kms_key_arn_b_provided" {
 data "aws_kms_key" "bucket_a" {
   count    = module.kms_key_arn_a_provided.one_if_provided
   provider = aws.a
-  region   = local.region_a
-  key_id   = var.kms_key_arn_a
+  // Must look up the key in its own region
+  region = split(":", var.kms_key_arn_a)[3]
+  key_id = var.kms_key_arn_a
 }
 
 locals {
@@ -51,6 +52,6 @@ module "assert_kms_key_a_is_primary" {
   version = "~>0.3.0"
   // If we don't need to create a replica, no problem
   // Otherwise, ensure the key that was provided is the primary, not a replica itself
-  condition     = local.needs_multi_region_key ? data.aws_kms_key.bucket_a[0].multi_region_configuration.primary_key.arn == data.aws_kms_key.bucket_a[0].arn : true
+  condition     = local.needs_multi_region_key ? data.aws_kms_key.bucket_a[0].multi_region_configuration[0].primary_key[0].arn == data.aws_kms_key.bucket_a[0].arn : true
   error_message = "If the buckets are in different regions, a KMS key is provided for bucket A, and no key is provided or being created for bucket B, the key for bucket A must be a primary key (not a replica)."
 }
