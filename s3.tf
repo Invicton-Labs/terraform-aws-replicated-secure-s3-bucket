@@ -6,7 +6,8 @@ module "bucket_a" {
     aws = aws.a
   }
   depends_on = [
-    module.assert_same_account
+    module.assert_same_account,
+    module.assert_kms_key_multi_region,
   ]
   // Versioning always required for replication
   region                        = local.region_a

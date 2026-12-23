@@ -229,6 +229,8 @@ output "replication" {
 }
 output "complete" {
   depends_on = [
+    module.assert_same_account,
+    module.assert_kms_key_multi_region,
     module.replication.complete
   ]
   description = "Always `true`, but doesn't return until everything in this module has been applied."

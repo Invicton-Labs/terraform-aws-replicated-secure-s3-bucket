@@ -8,6 +8,7 @@ variable "name_b" {
   description = "The name to use for bucket B. If not provided, it will default to the same name as bucket A (which will be different after applying the regional account reserved namespace naming convention)."
   type        = string
   nullable    = true
+  default     = null
   validation {
     condition = var.name_b != null && var.name_b != var.name_a ? true : (
       var.region_a != var.region_b || local.account_a != local.account_b
