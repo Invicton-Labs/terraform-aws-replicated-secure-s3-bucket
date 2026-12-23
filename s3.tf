@@ -36,7 +36,6 @@ module "bucket_a" {
   cors_rules                    = var.cors_rules_a
   cloudtrails                   = var.cloudtrails_a
   enable_shield_drt_access      = var.enable_shield_drt_access_a
-  allow_sse_c                   = var.allow_sse_c_a
   tags_s3_bucket                = var.tags_s3_bucket_a
 }
 
@@ -119,7 +118,6 @@ module "bucket_b" {
   cors_rules                    = local.var_cors_rules_b
   cloudtrails                   = var.cloudtrails_b
   enable_shield_drt_access      = local.var_enable_shield_drt_access_b
-  allow_sse_c                   = local.var_allow_sse_c_b
   tags_s3_bucket                = var.tags_s3_bucket_b
 }
 

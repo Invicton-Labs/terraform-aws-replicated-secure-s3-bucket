@@ -480,24 +480,6 @@ locals {
   var_enable_shield_drt_access_b = var.enable_shield_drt_access_b != null ? var.enable_shield_drt_access_b : var.enable_shield_drt_access_a
 }
 
-variable "allow_sse_c_a" {
-  description = "Explicitly allow server-side encryption with customer managed keys (SSE-C), which is disabled by default, in bucket A."
-  type        = bool
-  nullable    = false
-  default     = false
-}
-
-variable "allow_sse_c_b" {
-  description = "Explicitly allow server-side encryption with customer managed keys (SSE-C), which is disabled by default, in bucket B."
-  type        = bool
-  nullable    = true
-  default     = null
-}
-locals {
-  var_allow_sse_c_b = var.allow_sse_c_b != null ? var.allow_sse_c_b : var.allow_sse_c_a
-}
-
-
 variable "tags_s3_bucket_a" {
   description = "A map of tags to apply to S3 bucket A."
   type        = map(string)
