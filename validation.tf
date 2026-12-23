@@ -23,22 +23,34 @@ data "aws_kms_key" "bucket_a" {
   key_id   = var.kms_key_arn_a
 }
 
+locals {
+  // Whether we need key A to be a multi-region key
+  // If there was no key provided for bucket A, then no
+  needs_multi_region_key = length(data.aws_kms_key.bucket_a) == 0 ? false : (
+    // If the buckets are in the same region, then no
+    local.region_a == local.region_b ? false : (
+      // If a key was provided for bucket B, then no
+      module.kms_key_arn_b_provided.provided ? false : (
+        // If we're not creating a new key for bucket B, then yes, otherwise no
+        !var.create_new_kms_key_b
+      )
+    )
+  )
+}
+
 module "assert_kms_key_multi_region" {
   source  = "Invicton-Labs/assertion/null"
   version = "~>0.3.0"
   // If no key for bucket A is provided, no problem
-  condition = length(data.aws_kms_key.bucket_a) == 0 ? true : (
-    // If they're in the same region, no problem
-    local.region_a == local.region_b ? true : (
-      // If a separate key was provided for bucket B, no problem
-      module.kms_key_arn_b_provided.provided ? true : (
-        // If a new key will be created for bucket B, no problem
-        var.create_new_kms_key_b ? true : (
-          // If the key for bucket A is multi-region, no problem, we can create a replica
-          data.aws_kms_key.bucket_a[0].multi_region
-        )
-      )
-    )
-  )
+  condition     = local.needs_multi_region_key ? data.aws_kms_key.bucket_a[0].multi_region : true
   error_message = "If the buckets are in different regions, a KMS key is provided for bucket A, and no key is provided or being created for bucket B, the key for bucket A must be multi-region."
+}
+
+module "assert_kms_key_a_is_primary" {
+  source  = "Invicton-Labs/assertion/null"
+  version = "~>0.3.0"
+  // If we don't need to create a replica, no problem
+  // Otherwise, ensure the key that was provided is the primary, not a replica itself
+  condition     = local.needs_multi_region_key ? data.aws_kms_key.bucket_a[0].multi_region_configuration.primary_key.arn == data.aws_kms_key.bucket_a[0].arn : true
+  error_message = "If the buckets are in different regions, a KMS key is provided for bucket A, and no key is provided or being created for bucket B, the key for bucket A must be a primary key (not a replica)."
 }
