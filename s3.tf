@@ -1,6 +1,7 @@
 module "bucket_a" {
-  source  = "Invicton-Labs/secure-s3-bucket/aws"
-  version = "~>0.3.5"
+  # source  = "Invicton-Labs/secure-s3-bucket/aws"
+  # version = "~>0.4.0"
+  source = "../terraform-aws-secure-s3-bucket"
   providers = {
     aws = aws.a
   }
@@ -9,6 +10,7 @@ module "bucket_a" {
   ]
   // Versioning always required for replication
   region                        = local.region_a
+  use_reserved_namespace        = var.use_reserved_namespace_a
   versioned                     = true
   name                          = var.name_a
   mfa_delete_enabled            = var.mfa_delete_enabled_a
@@ -26,18 +28,22 @@ module "bucket_a" {
   restrict_public_buckets       = var.restrict_public_buckets_a
   object_ownership              = var.object_ownership_a
   append_region_suffix          = var.append_region_suffix_a
-  object_lock_enabled           = var.object_lock_enabled_a
+  object_lock_config            = var.object_lock_config_a
   force_destroy                 = var.force_destroy_a
-  force_allow_cloudtrail_digest = var.force_allow_cloudtrail_digest_a
   cors_rules                    = var.cors_rules_a
+  cloudtrails                   = var.cloudtrails_a
   enable_shield_drt_access      = var.enable_shield_drt_access_a
+  allow_sse_c                   = var.allow_sse_c_a
   tags_s3_bucket                = var.tags_s3_bucket_a
 }
 
 locals {
-  // If a specific key was provided for bucket B, use that.
+  // If B is getting a new key, set to null so the new key ARN is used.
+  // Otherwise, if a specific key was provided for bucket B, use that.
   // Otherwise, use the key that was used for bucket A as the base key
-  b_kms_key_arn = var.kms_key_arn_b != null ? var.kms_key_arn_b : module.bucket_a.kms_key_arn
+  b_kms_key_arn = var.create_new_kms_key_b ? null : (
+    var.kms_key_arn_b != null ? var.kms_key_arn_b : module.bucket_a.kms_key_arn
+  )
   // If a specific key was provided for bucket B, or we're supposed to create a new key for bucket B,
   // use the input `create_replica_kms_key_b` variable as-is. 
   b_create_replica_key = var.kms_key_arn_b != null || var.create_new_kms_key_b ? var.create_replica_kms_key_b : (
@@ -53,8 +59,9 @@ locals {
 }
 
 module "bucket_b" {
-  source  = "Invicton-Labs/secure-s3-bucket/aws"
-  version = "~>0.3.5"
+  # source  = "Invicton-Labs/secure-s3-bucket/aws"
+  # version = "~>0.4.0"
+  source = "../terraform-aws-secure-s3-bucket"
   providers = {
     aws = aws.b
   }
@@ -73,6 +80,7 @@ module "bucket_b" {
   create_new_kms_key            = var.create_new_kms_key_b
   create_replica_kms_key        = local.b_create_replica_key
   kms_key_policy_json_documents = concat(var.kms_key_policy_json_documents_b, var.kms_key_policy_json_documents_both)
+  use_reserved_namespace        = local.var_use_reserved_namespace_b
   enable_transfer_acceleration  = local.var_enable_transfer_acceleration_b
   block_public_acls             = local.var_block_public_acls_b
   block_public_policy           = local.var_block_public_policy_b
@@ -80,17 +88,19 @@ module "bucket_b" {
   restrict_public_buckets       = local.var_restrict_public_buckets_b
   object_ownership              = local.var_object_ownership_b
   append_region_suffix          = local.var_append_region_suffix_b
-  object_lock_enabled           = local.var_object_lock_enabled_b
+  object_lock_config            = local.var_object_lock_config_b
   force_destroy                 = local.var_force_destroy_b
-  force_allow_cloudtrail_digest = local.var_force_allow_cloudtrail_digest_b
   cors_rules                    = local.var_cors_rules_b
+  cloudtrails                   = var.cloudtrails_b
   enable_shield_drt_access      = local.var_enable_shield_drt_access_b
+  allow_sse_c                   = local.var_allow_sse_c_b
   tags_s3_bucket                = var.tags_s3_bucket_b
 }
 
 module "replication" {
-  source  = "Invicton-Labs/secure-s3-bucket-replication/aws"
-  version = "~>0.2.3"
+  # source  = "Invicton-Labs/secure-s3-bucket-replication/aws"
+  # version = "~>0.2.3"
+  source = "../terraform-aws-secure-s3-bucket-replication"
   providers = {
     aws.a = aws.a
     aws.b = aws.b

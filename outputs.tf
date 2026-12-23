@@ -28,6 +28,7 @@ output "mfa_delete_serial_number_a" {
 output "mfa_delete_token_code_a" {
   description = "The value of the `mfa_delete_token_code_a` input variable, or the default value if the input was `null`."
   value       = var.mfa_delete_token_code_a
+  sensitive   = true
 }
 output "mfa_delete_enabled_b" {
   description = "The value of the `mfa_delete_enabled_b` input variable, or the default value if the input was `null`."
@@ -40,6 +41,7 @@ output "mfa_delete_serial_number_b" {
 output "mfa_delete_token_code_b" {
   description = "The value of the `mfa_delete_token_code_b` input variable, or the default value if the input was `null`."
   value       = local.var_mfa_delete_token_code_b
+  sensitive   = true
 }
 output "bucket_policy_json_documents_a" {
   description = "The value of the `bucket_policy_json_documents_a` input variable, or the default value if the input was `null`."
@@ -145,13 +147,13 @@ output "append_region_suffix_b" {
   description = "The value of the `append_region_suffix_b` input variable, or the default value if the input was `null`."
   value       = local.var_append_region_suffix_b
 }
-output "object_lock_enabled_a" {
-  description = "The value of the `object_lock_enabled_a` input variable, or the default value if the input was `null`."
-  value       = var.object_lock_enabled_a
+output "object_lock_config_a" {
+  description = "The value of the `object_lock_config_a` input variable, or the default value if the input was `null`."
+  value       = var.object_lock_config_a
 }
-output "object_lock_enabled_b" {
-  description = "The value of the `object_lock_enabled_b` input variable, or the default value if the input was `null`."
-  value       = local.var_object_lock_enabled_b
+output "object_lock_config_b" {
+  description = "The value of the `object_lock_config_b` input variable, or the default value if the input was `null`."
+  value       = local.var_object_lock_config_b
 }
 output "force_destroy_a" {
   description = "The value of the `force_destroy_a` input variable, or the default value if the input was `null`."
@@ -160,14 +162,6 @@ output "force_destroy_a" {
 output "force_destroy_b" {
   description = "The value of the `force_destroy_b` input variable, or the default value if the input was `null`."
   value       = local.var_force_destroy_b
-}
-output "force_allow_cloudtrail_digest_a" {
-  description = "The value of the `force_allow_cloudtrail_digest_a` input variable, or the default value if the input was `null`."
-  value       = var.force_allow_cloudtrail_digest_a
-}
-output "force_allow_cloudtrail_digest_b" {
-  description = "The value of the `force_allow_cloudtrail_digest_b` input variable, or the default value if the input was `null`."
-  value       = local.var_force_allow_cloudtrail_digest_b
 }
 output "replicate_a_to_b" {
   description = "The value of the `replicate_a_to_b` input variable, or the default value if the input was `null`."

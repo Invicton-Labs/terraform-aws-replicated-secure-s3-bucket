@@ -5,23 +5,46 @@ variable "name_a" {
 }
 
 variable "name_b" {
-  description = "The name to use for bucket B."
+  description = "The name to use for bucket B. If not provided, it will default to the same name as bucket A (which will be different after applying the regional account reserved namespace naming convention)."
   type        = string
+  nullable    = true
+  validation {
+    condition = var.name_b != null && var.name_b != var.name_a ? true : (
+      var.region_a != var.region_b || local.account_a != local.account_b
+    )
+    error_message = "If both buckets are in the same account and same region, `name_b` must be supplied and must be different than `name_a`."
+  }
+}
+
+variable "use_reserved_namespace_a" {
+  description = "If `true`, a suffix will be appended to the name of bucket A to use the account reserved namespace (https://docs.aws.amazon.com/AmazonS3/latest/userguide/gpbucketnamespaces.html#account-regional-gp-buckets)."
+  type        = bool
   nullable    = false
+  default     = true
+}
+
+variable "use_reserved_namespace_b" {
+  description = "If `true`, a suffix will be appended to the name of bucket B to use the account reserved namespace (https://docs.aws.amazon.com/AmazonS3/latest/userguide/gpbucketnamespaces.html#account-regional-gp-buckets). If not provided, will default to the value of `use_reserved_namespace_a`."
+  type        = bool
+  nullable    = true
+  default     = null
+}
+locals {
+  var_use_reserved_namespace_b = var.use_reserved_namespace_b != null ? var.use_reserved_namespace_b : var.use_reserved_namespace_a
 }
 
 variable "region_a" {
   description = "The AWS region in which to create bucket A. If not provided, the provider region will be used."
   type        = string
-  default     = null
   nullable    = true
+  default     = null
 }
 
 variable "region_b" {
   description = "The AWS region in which to create bucket B. If not provided, the provider region will be used."
   type        = string
-  default     = null
   nullable    = true
+  default     = null
 }
 
 variable "mfa_delete_enabled_a" {
@@ -33,32 +56,33 @@ variable "mfa_delete_enabled_a" {
 variable "mfa_delete_serial_number_a" {
   description = "The serial number of the MFA device to use for MFA delete for bucket A."
   type        = string
-  default     = null
   nullable    = true
+  default     = null
 }
 variable "mfa_delete_token_code_a" {
   description = "The token code currently showing on the MFA device to use for MFA delete for bucket A."
   type        = string
-  default     = null
   nullable    = true
+  default     = null
 }
 
 variable "mfa_delete_enabled_b" {
   description = "Whether MFA Delete should be enabled for the bucket B. If not provided, will default to the value of `mfa_delete_enabled_a`."
   type        = bool
+  nullable    = true
   default     = null
 }
 variable "mfa_delete_serial_number_b" {
   description = "The serial number of the MFA device to use for MFA delete for bucket B. If not provided, will default to the value of `mfa_delete_serial_number_a`."
   type        = string
-  default     = null
   nullable    = true
+  default     = null
 }
 variable "mfa_delete_token_code_b" {
   description = "The token code currently showing on the MFA device to use for MFA delete for bucket B. If not provided, will default to the value of `mfa_delete_token_code_a`."
   type        = string
-  default     = null
   nullable    = true
+  default     = null
 }
 locals {
   var_mfa_delete_enabled_b       = var.mfa_delete_enabled_b != null ? var.mfa_delete_enabled_b : var.mfa_delete_enabled_a
@@ -90,12 +114,14 @@ variable "bucket_policy_json_documents_both" {
 variable "kms_key_arn_a" {
   description = "The ARN of the KMS key to use for bucket A. If not provided, AES256 encryption will be enforced instead, unless `create_new_kms_key_a` is set to `true`."
   type        = string
+  nullable    = true
   default     = null
 }
 
 variable "kms_key_arn_b" {
   description = "The ARN of the KMS key to use for bucket B. If not provided, AES256 encryption will be enforced instead, unless `create_new_kms_key_b` is set to `true`."
   type        = string
+  nullable    = true
   default     = null
 }
 
@@ -156,6 +182,7 @@ variable "enable_transfer_acceleration_a" {
 variable "enable_transfer_acceleration_b" {
   description = "Whether to enable transfer acceleration for bucket B. If not provided, will default to the value of `enable_transfer_acceleration_a`."
   type        = bool
+  nullable    = true
   default     = null
 }
 locals {
@@ -169,8 +196,9 @@ variable "block_public_acls_a" {
   nullable    = false
 }
 variable "block_public_acls_b" {
-  description = "The `block_public_acls` value of an `aws_s3_bucket_public_access_block` resource that is applied to bucket B. If not provided, will default to the value of `enable_transfer_acceleration_a`."
+  description = "The `block_public_acls` value of an `aws_s3_bucket_public_access_block` resource that is applied to bucket B. If not provided, will default to the value of `block_public_acls_a`."
   type        = bool
+  nullable    = true
   default     = null
 }
 locals {
@@ -186,6 +214,7 @@ variable "block_public_policy_a" {
 variable "block_public_policy_b" {
   description = "The `block_public_policy` value of an `aws_s3_bucket_public_access_block` resource that is applied to bucket B. If not provided, will default to the value of `block_public_policy_a`."
   type        = bool
+  nullable    = true
   default     = null
 }
 locals {
@@ -201,6 +230,7 @@ variable "ignore_public_acls_a" {
 variable "ignore_public_acls_b" {
   description = "The `ignore_public_acls` value of an `aws_s3_bucket_public_access_block` resource that is applied to bucket B. If not provided, will default to the value of `block_public_policy_a`."
   type        = bool
+  nullable    = true
   default     = null
 }
 locals {
@@ -216,6 +246,7 @@ variable "restrict_public_buckets_a" {
 variable "restrict_public_buckets_b" {
   description = "The `restrict_public_buckets` value of an `aws_s3_bucket_public_access_block` resource that is applied to bucket B. If not provided, will default to the value of `restrict_public_buckets_a`."
   type        = bool
+  nullable    = true
   default     = null
 }
 locals {
@@ -231,6 +262,7 @@ variable "object_ownership_a" {
 variable "object_ownership_b" {
   description = "The `rule.object_ownership` value of an `aws_s3_bucket_ownership_controls` resource that is applied to bucket B. If not provided, will default to the value of `object_ownership_a`."
   type        = string
+  nullable    = true
   default     = null
 }
 locals {
@@ -246,25 +278,62 @@ variable "append_region_suffix_a" {
 variable "append_region_suffix_b" {
   description = "If `true`, a suffix in the form of `-{region_name}` will be appended to the name of bucket B. This is convenient if you're creating buckets in multiple regions and don't want to manually specify the region name in each one for uniqueness. If not provided, will default to the value of `append_region_suffix_a`."
   type        = bool
+  nullable    = true
   default     = null
 }
 locals {
   var_append_region_suffix_b = var.append_region_suffix_b != null ? var.append_region_suffix_b : var.append_region_suffix_a
 }
 
-variable "object_lock_enabled_a" {
-  description = "Whether to enable Object Lock for bucket A."
-  type        = bool
-  default     = false
-  nullable    = false
+variable "object_lock_config_a" {
+  description = "Configuration for an Object Lock on bucket A. If not provided, Object Lock will not be enabled on bucket A."
+  type = object({
+    default_retention = object({
+      mode  = string
+      days  = optional(number)
+      years = optional(number)
+      default_event_hold = optional(object({
+        days  = optional(number)
+        years = optional(number)
+      }))
+    })
+  })
+  nullable = true
+  default  = null
 }
-variable "object_lock_enabled_b" {
-  description = "Whether to enable Object Lock for bucket B. If not provided, will default to the value of `object_lock_enabled_a`."
-  type        = bool
-  default     = false
+
+variable "object_lock_config_b" {
+  description = "Configuration for an Object Lock on bucket B. If not provided, will default to the value of `object_lock_config_a`."
+  type = object({
+    default_retention = object({
+      mode  = string
+      days  = optional(number)
+      years = optional(number)
+      default_event_hold = optional(object({
+        days  = optional(number)
+        years = optional(number)
+      }))
+    })
+  })
+  nullable = true
+  default  = null
 }
 locals {
-  var_object_lock_enabled_b = var.object_lock_enabled_b != null ? var.object_lock_enabled_b : var.object_lock_enabled_a
+  var_object_lock_config_b = var.object_lock_config_b != null ? var.object_lock_config_b : var.object_lock_config_a
+}
+
+variable "cloudtrails_a" {
+  description = "The names of the CloudTrail trails that should be permitted to write to bucket A. Only relevant if KMS encryption is used."
+  type        = list(string)
+  nullable    = false
+  default     = []
+}
+
+variable "cloudtrails_b" {
+  description = "The names of the CloudTrail trails that should be permitted to write to bucket B. Only relevant if KMS encryption is used."
+  type        = list(string)
+  nullable    = false
+  default     = []
 }
 
 variable "force_destroy_a" {
@@ -276,25 +345,11 @@ variable "force_destroy_a" {
 variable "force_destroy_b" {
   description = "Whether all objects (including any locked objects) should be deleted from bucket B so that the bucket can be destroyed without error. If not provided, will default to the value of `force_destroy_a`."
   type        = bool
+  nullable    = true
   default     = null
 }
 locals {
   var_force_destroy_b = var.force_destroy_b != null ? var.force_destroy_b : var.force_destroy_a
-}
-
-variable "force_allow_cloudtrail_digest_a" {
-  description = "Whether to allow AES256 (AWS-managed key) encryption for paths checked by CloudTrail digest writers for bucket A. Even when a bucket and a CloudTrail are both set to use KMS encryption, digests are still written using AWS-managed key AES256 encryption (). This variable only has an effect when the `kms_key_id` variable is provided and not `null`."
-  type        = bool
-  default     = false
-  nullable    = false
-}
-variable "force_allow_cloudtrail_digest_b" {
-  description = "Whether to allow AES256 (AWS-managed key) encryption for paths checked by CloudTrail digest writers for bucket B. Even when a bucket and a CloudTrail are both set to use KMS encryption, digests are still written using AWS-managed key AES256 encryption (). This variable only has an effect when the `kms_key_id` variable is provided and not `null`. If not provided, will default to the value of `force_allow_cloudtrail_digest_a`."
-  type        = bool
-  default     = null
-}
-locals {
-  var_force_allow_cloudtrail_digest_b = var.force_allow_cloudtrail_digest_b != null ? var.force_allow_cloudtrail_digest_b : var.force_allow_cloudtrail_digest_a
 }
 
 variable "replicate_a_to_b" {
@@ -322,8 +377,8 @@ variable "a_to_b_rules" {
     event_threshold             = number
     storage_class               = string
   }))
-  default  = []
-  nullable = false
+  nullable = true
+  default  = null
 }
 
 variable "b_to_a_rules" {
@@ -339,8 +394,8 @@ variable "b_to_a_rules" {
     event_threshold             = number
     storage_class               = string
   }))
-  default  = []
-  nullable = false
+  nullable = true
+  default  = null
 }
 
 variable "cors_rules_a" {
@@ -367,8 +422,8 @@ variable "cors_rules_b" {
     id              = optional(string)
     max_age_seconds = optional(number)
   }))
-  nullable = false
-  default  = []
+  nullable = true
+  default  = null
 }
 locals {
   var_cors_rules_b = var.cors_rules_b != null ? var.cors_rules_b : var.cors_rules_a
@@ -384,12 +439,30 @@ variable "enable_shield_drt_access_a" {
 variable "enable_shield_drt_access_b" {
   description = "Whether to add a policy to bucket B for Shield Advanced DRT access. If the `aws_shield_drt_access_log_bucket_association` resource is used for this bucket, it will modify the bucket policy. This variable causes the same policy to be added, preventing them from conflicting. If not provided, will default to the value of `enable_shield_drt_access_a`."
   type        = bool
-  default     = null
   nullable    = true
+  default     = null
 }
 locals {
   var_enable_shield_drt_access_b = var.enable_shield_drt_access_b != null ? var.enable_shield_drt_access_b : var.enable_shield_drt_access_a
 }
+
+variable "allow_sse_c_a" {
+  description = "Explicitly allow server-side encryption with customer managed keys (SSE-C), which is disabled by default, in bucket A."
+  type        = bool
+  nullable    = false
+  default     = false
+}
+
+variable "allow_sse_c_b" {
+  description = "Explicitly allow server-side encryption with customer managed keys (SSE-C), which is disabled by default, in bucket B."
+  type        = bool
+  nullable    = true
+  default     = null
+}
+locals {
+  var_allow_sse_c_b = var.allow_sse_c_b != null ? var.allow_sse_c_b : var.allow_sse_c_a
+}
+
 
 variable "tags_s3_bucket_a" {
   description = "A map of tags to apply to S3 bucket A."
