@@ -103,7 +103,7 @@ module "bucket_b" {
   // This is just a fancy way of preventing anything from being created
   // until all of the checks are done, without preventing the predetermined bucket ARN/ID
   // from being returned.
-  use_reserved_namespace = local.assertion_checks == null ? null : local.var_use_reserved_namespace_b
+  use_reserved_namespace = local.var_use_reserved_namespace_b
   // Versioning always required for replication
   versioned                     = true
   name                          = local.var_name_b
