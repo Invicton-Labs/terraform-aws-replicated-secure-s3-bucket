@@ -9,9 +9,8 @@ locals {
 }
 
 module "bucket_a" {
-  # source  = "Invicton-Labs/secure-s3-bucket/aws"
-  # version = "~>0.4.0"
-  source = "../terraform-aws-secure-s3-bucket"
+  source  = "Invicton-Labs/secure-s3-bucket/aws"
+  version = "~>0.4.0"
   providers = {
     aws = aws.a
   }
@@ -48,9 +47,8 @@ module "bucket_a" {
 }
 
 module "bucket_b" {
-  # source  = "Invicton-Labs/secure-s3-bucket/aws"
-  # version = "~>0.4.0"
-  source = "../terraform-aws-secure-s3-bucket"
+  source  = "Invicton-Labs/secure-s3-bucket/aws"
+  version = "~>0.4.0"
   providers = {
     aws = aws.b
   }
@@ -90,9 +88,8 @@ module "bucket_b" {
 }
 
 module "replication" {
-  # source  = "Invicton-Labs/secure-s3-bucket-replication/aws"
-  # version = "~>0.2.3"
-  source = "../terraform-aws-secure-s3-bucket-replication"
+  source  = "Invicton-Labs/secure-s3-bucket-replication/aws"
+  version = "~>0.3.0"
   providers = {
     aws.a = aws.a
     aws.b = aws.b
