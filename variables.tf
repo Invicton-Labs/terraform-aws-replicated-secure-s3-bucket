@@ -9,12 +9,6 @@ variable "name_b" {
   type        = string
   nullable    = true
   default     = null
-  validation {
-    condition = var.name_b != null && var.name_b != var.name_a ? true : (
-      var.region_a != var.region_b || local.account_a != local.account_b
-    )
-    error_message = "If both buckets are in the same account and same region, `name_b` must be supplied and must be different than `name_a`."
-  }
 }
 locals {
   var_name_b = var.name_b != null ? var.name_b : var.name_a

@@ -3,6 +3,8 @@ locals {
     module.assert_same_account,
     module.assert_kms_key_multi_region,
     module.assert_kms_key_a_is_primary,
+    module.assert_no_b_replica_without_a_key,
+    module.assert_unique_ids,
   ]
 }
 

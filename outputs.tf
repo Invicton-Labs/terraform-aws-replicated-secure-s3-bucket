@@ -225,11 +225,27 @@ output "preconstructed_bucket_arn_b" {
 }
 output "bucket_a" {
   description = "The Invicton-Labs/secure-s3-bucket/aws module that was created for bucket A."
-  value       = module.bucket_a
+  depends_on = [
+    module.assert_same_account,
+    module.assert_kms_key_multi_region,
+    module.assert_kms_key_a_is_primary,
+    module.assert_no_b_replica_without_a_key,
+    module.assert_unique_ids,
+    module.replication.complete
+  ]
+  value = module.bucket_a
 }
 output "bucket_b" {
   description = "The Invicton-Labs/secure-s3-bucket/aws module that was created for bucket B."
-  value       = module.bucket_b
+  depends_on = [
+    module.assert_same_account,
+    module.assert_kms_key_multi_region,
+    module.assert_kms_key_a_is_primary,
+    module.assert_no_b_replica_without_a_key,
+    module.assert_unique_ids,
+    module.replication.complete
+  ]
+  value = module.bucket_b
 }
 output "replication" {
   description = "The Invicton-Labs/secure-s3-bucket-replication/aws module that was created for the bucket replication."
@@ -240,6 +256,8 @@ output "complete" {
     module.assert_same_account,
     module.assert_kms_key_multi_region,
     module.assert_kms_key_a_is_primary,
+    module.assert_no_b_replica_without_a_key,
+    module.assert_unique_ids,
     module.replication.complete
   ]
   description = "Always `true`, but doesn't return until everything in this module has been applied."
