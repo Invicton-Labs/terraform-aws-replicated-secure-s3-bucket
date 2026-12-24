@@ -110,28 +110,28 @@ variable "bucket_policy_json_documents_both" {
 }
 
 variable "kms_key_arn_a" {
-  description = "The ARN of the KMS key to use for bucket A. If not provided, AES256 encryption will be enforced instead, unless `create_new_kms_key_a` is set to `true`."
+  description = "The ARN of the KMS key to use for bucket A."
   type        = string
   nullable    = true
   default     = null
 }
 
 variable "kms_key_arn_b" {
-  description = "The ARN of the KMS key to use for bucket B. If not provided, AES256 encryption will be enforced instead, unless `create_new_kms_key_b` is set to `true`."
+  description = "The ARN of the KMS key to use for bucket B."
   type        = string
   nullable    = true
   default     = null
 }
 
 variable "create_new_kms_key_a" {
-  description = "Whether to create a new KMS key for use with bucket A. If `kms_key_arn_a` is not provided (null), a new key will be created. If `kms_key_arn_a` is provided, a replica of that key will be created."
+  description = "Whether to create a new KMS key for use with bucket A."
   type        = bool
   default     = false
   nullable    = false
 }
 
 variable "create_new_kms_key_b" {
-  description = "Whether to create a new KMS key for use with bucket B. If `kms_key_arn_b` is not provided (null), a new key will be created. If `kms_key_arn_b` is provided, a replica of that key will be created."
+  description = "Whether to create a new KMS key for use with bucket B."
   type        = bool
   default     = false
   nullable    = false
@@ -144,7 +144,7 @@ variable "create_replica_kms_key_a" {
   nullable    = false
 }
 variable "create_replica_kms_key_b" {
-  description = "Whether to create a replica of the `kms_key_arn_b` key for use with bucket B, if `kms_key_arn_b` was provided."
+  description = "Whether to create a replica of the `kms_key_arn_b` key for use with bucket B; if `kms_key_arn_b` was provided it will be a replica of that, otherwise it will be a replica of the key that bucket A uses, or that bucket A created a replica from."
   type        = bool
   default     = false
   nullable    = false

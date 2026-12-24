@@ -64,7 +64,7 @@ module "assert_kms_key_a_is_primary" {
   version = "~>0.3.0"
   // If we don't need to create a replica, no problem
   // Otherwise, ensure the key that was provided is the primary, not a replica itself
-  condition     = local.needs_multi_region_key ? data.aws_kms_key.bucket_a[0].multi_region_configuration[0].primary_key[0].arn == data.aws_kms_key.bucket_a[0].arn : true
+  condition     = local.needs_multi_region_key ? try(data.aws_kms_key.bucket_a[0].multi_region_configuration[0].primary_key[0].arn == data.aws_kms_key.bucket_a[0].arn, false) : true
   error_message = "If the buckets are in different regions, a KMS key is provided for bucket A, and no key is provided or being created for bucket B, the key for bucket A must be a primary key (not a replica)."
 }
 
