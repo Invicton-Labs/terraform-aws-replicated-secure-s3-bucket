@@ -56,7 +56,7 @@ module "assert_kms_key_multi_region" {
   version = "~>0.3.0"
   // If no key for bucket A is provided, no problem
   condition     = local.needs_multi_region_key ? data.aws_kms_key.bucket_a[0].multi_region : true
-  error_message = "If the buckets are in different regions, a KMS key is provided for bucket A, and no key is provided or being created for bucket B, the key for bucket A must be multi-region."
+  error_message = "When `create_replica_kms_key_b` is true, `kms_key_arn_b` is omitted, and `kms_key_arn_a` is supplied, `kms_key_arn_a` must identify a multi-Region KMS key."
 }
 
 module "assert_kms_key_a_is_primary" {
@@ -65,7 +65,7 @@ module "assert_kms_key_a_is_primary" {
   // If we don't need to create a replica, no problem
   // Otherwise, ensure the key that was provided is the primary, not a replica itself
   condition     = local.needs_multi_region_key ? try(data.aws_kms_key.bucket_a[0].multi_region_configuration[0].primary_key[0].arn == data.aws_kms_key.bucket_a[0].arn, false) : true
-  error_message = "If the buckets are in different regions, a KMS key is provided for bucket A, and no key is provided or being created for bucket B, the key for bucket A must be a primary key (not a replica)."
+  error_message = "When `create_replica_kms_key_b` is true, `kms_key_arn_b` is omitted, and `kms_key_arn_a` is supplied, `kms_key_arn_a` must identify the primary key of a multi-Region KMS key."
 }
 
 // Ensure that we're not trying to create a replica in B of a non-customer-managed key in A
