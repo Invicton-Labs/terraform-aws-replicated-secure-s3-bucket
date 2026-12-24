@@ -289,25 +289,13 @@ locals {
   var_append_region_suffix_b = var.append_region_suffix_b != null ? var.append_region_suffix_b : var.append_region_suffix_a
 }
 
-variable "encryption_algorithm_a" {
-  description = "The server-side encryption algorithm to use for bucket A."
+variable "encryption_algorithm" {
+  description = "The server-side encryption algorithm to use for both buckets."
   type        = string
   default     = "AES256"
   nullable    = false
   // We don't explicitly validate the options because we want this to be extensible if new options are added by AWS.
 }
-
-variable "encryption_algorithm_b" {
-  description = "The server-side encryption algorithm to use for bucket B. If not provided, will default to the value of `encryption_algorithm_a`."
-  type        = string
-  nullable    = true
-  default     = null
-  // We don't explicitly validate the options because we want this to be extensible if new options are added by AWS.
-}
-locals {
-  var_encryption_algorithm_b = var.encryption_algorithm_b != null ? var.encryption_algorithm_b : var.encryption_algorithm_a
-}
-
 
 variable "object_lock_config_a" {
   description = "Configuration for an Object Lock on bucket A. If not provided, Object Lock will not be enabled on bucket A."
